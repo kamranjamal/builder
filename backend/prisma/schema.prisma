@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id           Int      @id @default(autoincrement())
+  type         PostType
+  title_en     String
+  title_ar     String
+  excerpt_en   String
+  excerpt_ar   String
+  body_blocks  Json
+  categories   String[]
+  tags         String[]
+  cover_media  String
+  status       String
+  published_At DateTime?
+  author       User     @relation(fields: [authorId], references: [id])
+  authorId     Int
+}
+
+model Page {
+  id           Int      @id @default(autoincrement())
+  slug_en      String   @unique
+  slug_ar      String   @unique
+  title_en     String
+  title_ar     String
+  blocks_json  Json
+  status       String
+  published_At DateTime?
+  createdBy    User?    @relation("CreatedPages", fields: [createdById], references: [id])
+  createdById  Int?
+  updatedBy    User?    @relation("UpdatedPages", fields: [updatedById], references: [id])
+  updatedById  Int?
+}
+
+model Menu {
+  id                   Int    @id @default(autoincrement())
+  key                  String @unique
+  items_json_localized Json
+}
+
+model Setting {
+  id         Int    @id @default(autoincrement())
+  key        String @unique
+  value_json Json
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  name          String?
+  password      String
+  posts         Post[]
+  createdPages  Page[]   @relation("CreatedPages")
+  updatedPages  Page[]   @relation("UpdatedPages")
+}
+
+enum PostType {
+  BLOG
+  NEWS
+}
